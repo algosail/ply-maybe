@@ -1,0 +1,214 @@
+'' Optional values (Just a | Nothing) with full prelude typeclass instances and safe unwrapping helpers.
+
+( Maybe, Just, Nothing, isJust, isNothing, maybe, maybe_, fromMaybe, fromMaybe_, fromJust, whenMaybe, optional, justs ) @
+
+"@plylang/prelude" (
+  Show, Setoid, Ord, Semigroup, Monoid, Filterable, Functor, Apply, Chain,
+  Applicative, Monad, Alt, Plus, Alternative, Foldable, Traversable,
+  show, equal, lte, concat, filter, map, of, alt, inc
+) ~
+
+'' A missing value or a present one.
+.Maybe ( a. Just a | Nothing ) ;
+
+' --------------------------------------------------------------------------------------------------
+
+( Show a => Show ( Maybe a ) ) [
+  .show [
+    Just -> Just>> show "( Just " swap concat " )" concat,
+    Nothing -> drop "Nothing"
+  ]
+] #
+
+( Setoid a => Setoid ( Maybe a ) ) [
+  .equal [
+    Just Just -> [ Just>> ] bia equal,
+    Nothing Nothing -> drop2 true,
+    _ _ -> drop2 false
+  ]
+] #
+
+( Ord a => Ord ( Maybe a ) ) [
+  .lte [
+    Just Just -> [ Just>> ] bia lte,
+    Nothing _ -> drop2 true,
+    _ _ -> drop2 false
+  ]
+] #
+
+( Semigroup a => Semigroup, Monoid ( Maybe a ) ) [
+  .concat [
+    Just Just -> [ Just>> ] bia concat Just,
+    Nothing _ -> nip,
+    _ _ -> drop
+  ]
+  .empty [ Nothing ]
+] #
+
+( Filterable Maybe ) [
+  .filter [
+    Just _ -> [ Just>> ] dip dupd call [ Just ] [ drop Nothing ] if,
+    Nothing _ -> drop
+  ]
+  .partition [
+    Just _ -> [ Just>> ] dip dupd call [ Just Nothing ] [ Just Nothing swap ] if,
+    Nothing _ -> drop2 Nothing Nothing
+  ]
+] #
+
+( Functor Maybe ) [
+  .map [
+    Just _ -> [ Just>> ] dip call Just,
+    _ _ -> drop2 Nothing
+  ]
+] #
+
+( Apply Maybe ) [
+  .ap [
+    Just Just -> [ Just>> ] [ Just>> ] bis call Just,
+    _ _ -> drop2 Nothing
+  ]
+] #
+
+( Chain Maybe ) [
+  .chain [
+    Just _ -> [ Just>> ] dip call,
+    _ _ -> drop2 Nothing
+  ]
+] #
+
+( Applicative Maybe ) [
+  .of [ Just ]
+] #
+
+( Monad Maybe ) #
+
+( Alt Maybe ) [
+  .alt [
+    Just _ -> drop,
+    _ _ -> nip
+  ]
+] #
+
+( Plus Maybe ) [
+  .emptyAlt [ Nothing ]
+] #
+
+( Alternative Maybe ) #
+
+( Foldable Maybe ) [
+  .fold [
+    Just _ _ -> [ Just>> ] dip2 swapd call,
+    _ _ _ -> swapd drop2
+  ]
+] #
+
+( Traversable Maybe ) [
+  .traverse [
+    Just _ -> [ Just>> ] dip call [ Just ] map,
+    _ _ -> drop2 Nothing of
+  ]
+] #
+
+' --------------------------------------------------------------------------------------------------
+
+'' True when the value is Just.
+.isJust ( ( Maybe a ) -- Bool ) [
+  Just -> drop true,
+  _ -> drop false
+] ::
+
+"isJust with Just" < true > [ 5 Just isJust ] ??
+"isJust with Nothing" < false > [ Nothing isJust ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' True when the value is Nothing.
+.isNothing ( ( Maybe a ) -- Bool ) [
+  Nothing -> drop true,
+  _ -> drop false
+] ::
+
+"isNothing with Just" < false > [ 5 Just isNothing ] ??
+"isNothing with Nothing" < true > [ Nothing isNothing ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Applies the quotation to Just, or returns the default on Nothing.
+.maybe ( ( Maybe a ) ( a -- b ) b -- b ) [
+  Just _ _ -> [ Just>> ] dip2 drop call,
+  _ _ _ -> [ drop2 ] dip
+] ::
+
+"maybe with Just" < 5 > [ 4 Just [ inc ] 0 maybe ] ??
+"maybe with Nothing" < 0 > [ Nothing [ inc ] 0 maybe ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Applies the first quotation to Just, or calls the fallback quotation on Nothing.
+.maybe_ ( ( Maybe a ) ( a -- b ) ( -- b ) -- b ) [
+  Just _ _ -> [ Just>> ] dip2 drop call,
+  _ _ _ -> unrot drop2 call
+] ::
+
+"maybe_ with Just" < 5 > [ 4 Just [ inc ] [ 0 ] maybe_ ] ??
+"maybe_ with Nothing" < 0 > [ Nothing [ inc ] [ 0 ] maybe_ ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Extracts Just, or returns the default on Nothing.
+.fromMaybe ( ( Maybe a ) a -- a ) [
+  Just _ -> drop Just>>,
+  _ _ -> nip
+] ::
+
+"fromMaybe with Just" < 42 > [ 42 Just 0 fromMaybe ] ??
+"fromMaybe with Nothing" < 0 > [ Nothing 0 fromMaybe ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Extracts Just, or calls the fallback quotation on Nothing.
+.fromMaybe_ ( ( Maybe a ) ( -- a ) -- a ) [
+  Just _ -> drop Just>>,
+  _ _ -> nip call
+] ::
+
+"fromMaybe_ Just" < 5 > [ 5 Just [ 0 ] fromMaybe_ ] ??
+"fromMaybe_ Nothing" < 0 > [ Nothing [ 0 ] fromMaybe_ ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Extracts Just, throwing an error on Nothing.
+.fromJust ( ( Maybe a ) -- a ) [
+  Just -> Just>>,
+  _ -> "fromJust :: value is Nothing" throw
+] ::
+
+' --------------------------------------------------------------------------------------------------
+
+'' Wraps the value in Just when the condition holds, or returns Nothing otherwise.
+.whenMaybe ( Bool a -- ( Maybe a ) ) [
+  swap [ Just ] [ drop Nothing ] if
+] ::
+
+"whenMaybe true" < 5 Just > [ true 5 whenMaybe ] ??
+"whenMaybe false" < Nothing > [ false 5 whenMaybe ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Runs an Alternative computation, falling back to Nothing if it fails.
+.optional ( Alternative f => ( f a ) -- ( f ( Maybe a ) ) ) [
+  [ Just ] map Nothing of alt
+] ::
+
+"optional Just" < 5 Just Just > [ 5 Just optional ] ??
+"optional Nothing" < Nothing Just > [ Nothing optional ] ??
+
+' --------------------------------------------------------------------------------------------------
+
+'' Keeps every Just value in the structure.
+.justs ( Filterable f, Functor f => ( f ( Maybe a ) ) -- ( f a ) ) [
+  [ isJust ] filter [ fromJust ] map
+] ::
+
+"justs" < < "foo" "baz" > > [ < "foo" Just Nothing "baz" Just > justs ] ??
