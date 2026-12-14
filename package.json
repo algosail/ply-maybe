@@ -1,6 +1,6 @@
 {
   "name": "@plylang/maybe",
-  "version": "1.0.1",
+  "version": "3.0.0",
   "description": "Optional values (Maybe) for Ply",
   "license": "MIT",
   "repository": {
@@ -26,13 +26,13 @@
     "source": "src",
     "out": "dist",
     "entry": "Maybe",
-    "language": 2
+    "language": 3
   },
   "devDependencies": {
-    "@plylang/plylang": "^2.1.0"
+    "@plylang/plylang": "^3.0.0"
   },
   "dependencies": {
-    "@plylang/prelude": "^2.1.0"
+    "@plylang/prelude": "^3.0.0"
   },
   "exports": {
     ".": {

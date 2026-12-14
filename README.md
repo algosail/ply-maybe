@@ -4,7 +4,7 @@ Optional values (Just a | Nothing) with full prelude typeclass instances and saf
 
 ### Types
 
-#### `.Maybe ( a. Just a | Nothing ) ;`
+#### `.data Maybe a | Just a | Nothing ;`
 
 A missing value or a present one.
 
@@ -29,7 +29,7 @@ A missing value or a present one.
 
 ### Words
 
-#### `.isJust ( ( Maybe a ) -- Bool ) ::`
+#### `.def isJust ( ( Maybe a ) -- Bool ) ;`
 
 True when the value is Just.
 
@@ -38,7 +38,7 @@ True when the value is Just.
 Nothing isJust  ' => false
 ```
 
-#### `.isNothing ( ( Maybe a ) -- Bool ) ::`
+#### `.def isNothing ( ( Maybe a ) -- Bool ) ;`
 
 True when the value is Nothing.
 
@@ -47,7 +47,7 @@ True when the value is Nothing.
 Nothing isNothing  ' => true
 ```
 
-#### `.maybe ( ( Maybe a ) ( a -- b ) b -- b ) ::`
+#### `.def maybe ( ( Maybe a ) ( a -- b ) b -- b ) ;`
 
 Applies the quotation to Just, or returns the default on Nothing.
 
@@ -56,7 +56,7 @@ Applies the quotation to Just, or returns the default on Nothing.
 Nothing [ inc ] 0 maybe  ' => 0
 ```
 
-#### `.maybe_ ( ( Maybe a ) ( a -- b ) ( -- b ) -- b ) ::`
+#### `.def maybe_ ( ( Maybe a ) ( a -- b ) ( -- b ) -- b ) ;`
 
 Applies the first quotation to Just, or calls the fallback quotation on Nothing.
 
@@ -65,7 +65,7 @@ Applies the first quotation to Just, or calls the fallback quotation on Nothing.
 Nothing [ inc ] [ 0 ] maybe_  ' => 0
 ```
 
-#### `.fromMaybe ( ( Maybe a ) a -- a ) ::`
+#### `.def fromMaybe ( ( Maybe a ) a -- a ) ;`
 
 Extracts Just, or returns the default on Nothing.
 
@@ -74,7 +74,7 @@ Extracts Just, or returns the default on Nothing.
 Nothing 0 fromMaybe  ' => 0
 ```
 
-#### `.fromMaybe_ ( ( Maybe a ) ( -- a ) -- a ) ::`
+#### `.def fromMaybe_ ( ( Maybe a ) ( -- a ) -- a ) ;`
 
 Extracts Just, or calls the fallback quotation on Nothing.
 
@@ -83,11 +83,11 @@ Extracts Just, or calls the fallback quotation on Nothing.
 Nothing [ 0 ] fromMaybe_  ' => 0
 ```
 
-#### `.fromJust ( ( Maybe a ) -- a ) ::`
+#### `.def fromJust ( ( Maybe a ) -- a ) ;`
 
 Extracts Just, throwing an error on Nothing.
 
-#### `.whenMaybe ( Bool a -- ( Maybe a ) ) ::`
+#### `.def whenMaybe ( Bool a -- ( Maybe a ) ) ;`
 
 Wraps the value in Just when the condition holds, or returns Nothing otherwise.
 
@@ -96,7 +96,7 @@ true 5 whenMaybe   ' => 5 Just
 false 5 whenMaybe  ' => Nothing
 ```
 
-#### `.optional ( Alternative f => ( f a ) -- ( f ( Maybe a ) ) ) ::`
+#### `.def optional ( Alternative f => ( f a ) -- ( f ( Maybe a ) ) ) ;`
 
 Runs an Alternative computation, falling back to Nothing if it fails.
 
@@ -105,7 +105,7 @@ Runs an Alternative computation, falling back to Nothing if it fails.
 Nothing optional  ' => Nothing Just
 ```
 
-#### `.justs ( Filterable f, Functor f => ( f ( Maybe a ) ) -- ( f a ) ) ::`
+#### `.def justs ( Filterable f, Functor f => ( f ( Maybe a ) ) -- ( f a ) ) ;`
 
 Keeps every Just value in the structure.
 
